@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Velocity: Future-State Driver Journey</title>
+<style>
+  :root {
+    --ink: #1d2433;
+    --muted: #5b6475;
+    --line: #dfe3ea;
+    --bg: #f5f7fa;
+    --accent: #0058a3;
+    --good: #1a7f4b;
+    --pain: #c0392b;
+    --s1: #0058a3;
+    --s2: #e07b00;
+    --s3: #1a7f4b;
+    --s4: #6b3fa0;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.4;
+  }
+  .page {
+    max-width: 1200px;
+    margin: 24px auto;
+    padding: 28px 32px;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 2px 12px rgba(0,0,0,.06);
+  }
+  header h1 { margin: 0 0 4px; font-size: 26px; }
+  header p.sub { margin: 0; color: var(--muted); font-size: 14px; }
+  .context {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 18px 0 24px;
+  }
+  .context div {
+    background: var(--bg);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 13px;
+  }
+  .context strong {
+    display: block;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+
+  /* Timeline */
+  .timeline {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    counter-reset: stage;
+  }
+  .timeline::before {
+    content: "";
+    position: absolute;
+    top: 22px;
+    left: 12%;
+    right: 12%;
+    height: 4px;
+    background: linear-gradient(90deg, var(--s1), var(--s2), var(--s3), var(--s4));
+    border-radius: 2px;
+  }
+  .stage { position: relative; }
+  .dot {
+    position: relative;
+    z-index: 1;
+    width: 48px;
+    height: 48px;
+    margin: 0 auto 10px;
+    border-radius: 50%;
+    color: #fff;
+    font-weight: 700;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 4px solid #fff;
+    box-shadow: 0 0 0 2px var(--c);
+    background: var(--c);
+  }
+  .when {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .card {
+    border: 1px solid var(--line);
+    border-top: 5px solid var(--c);
+    border-radius: 10px;
+    padding: 12px 14px;
+    height: calc(100% - 92px);
+  }
+  .card h2 { margin: 0 0 10px; font-size: 17px; color: var(--c); }
+  .row { margin-bottom: 10px; }
+  .row:last-child { margin-bottom: 0; }
+  .label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    color: var(--muted);
+  }
+  .row p { margin: 2px 0 0; font-size: 13.5px; }
+  .arrow { color: var(--c); font-weight: 700; }
+  .pain p { color: var(--ink); }
+  .tag {
+    display: inline-block;
+    font-size: 10.5px;
+    font-weight: 600;
+    background: #fdecea;
+    color: var(--pain);
+    border-radius: 4px;
+    padding: 1px 5px;
+    margin-right: 3px;
+  }
+
+  /* Advantages */
+  section.adv { margin-top: 26px; }
+  section.adv h3 { margin: 0 0 10px; font-size: 16px; }
+  .adv-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    counter-reset: adv;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  .adv-grid li {
+    background: #eef6f1;
+    border-left: 4px solid var(--good);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 13.5px;
+  }
+  .adv-grid li strong { display: block; margin-bottom: 2px; }
+  footer {
+    margin-top: 18px;
+    font-size: 11.5px;
+    color: var(--muted);
+  }
+
+  @media (max-width: 900px) {
+    .timeline, .context, .adv-grid { grid-template-columns: 1fr; }
+    .timeline::before { display: none; }
+    .card { height: auto; }
+  }
+  @media print {
+    @page { size: A4 landscape; margin: 10mm; }
+    body { background: #fff; }
+    .page { box-shadow: none; margin: 0; padding: 0; max-width: none; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+  <header>
+    <h1>Velocity: Future-State Driver Journey</h1>
+    <p class="sub">No calls, no texts, no paper. How a driver's day changes when RouteLogic is the fastest tool for everyday work.</p>
+  </header>
+
+  <div class="context">
+    <div><strong>Persona</strong>A driver with 40+ stops a day, often in weak-signal areas, who receives Dana's reassignments.</div>
+    <div><strong>Goal</strong>Follow an accurate, live route and log each stop fast, without calling the office.</div>
+    <div><strong>Workaround replaced</strong>WhatsApp texts and calls to dispatch, plus a paper manifest "in case the app dies".</div>
+  </div>
+
+  <ol class="timeline">
+    <li class="stage" style="--c: var(--s1)">
+      <div class="dot">1</div>
+      <div class="when">Depot · 07:30</div>
+      <div class="card">
+        <h2>Load &amp; Go</h2>
+        <div class="row"><div class="label">User Action</div>
+          <p>Opens Velocity at the depot <span class="arrow">→</span> full route downloads and works offline.</p></div>
+        <div class="row"><div class="label">Internal State</div>
+          <p>"I'm ready" <span class="arrow">→</span> confident enough to leave the paper manifest behind.</p></div>
+        <div class="row pain"><div class="label">Pain Point Addressed</div>
+          <p><span class="tag">UXR-12</span>Fear the app dies <span class="arrow">→</span> offline route removes the paper fallback.</p></div>
+      </div>
+    </li>
+
+    <li class="stage" style="--c: var(--s2)">
+      <div class="dot">2</div>
+      <div class="when">Mid-route · 10:40</div>
+      <div class="card">
+        <h2>Get Rerouted</h2>
+        <div class="row"><div class="label">User Action</div>
+          <p>Gets a push alert and haptic buzz <span class="arrow">→</span> sees the new stop instantly.</p></div>
+        <div class="row"><div class="label">Internal State</div>
+          <p>"The app already knows" <span class="arrow">→</span> trusts the route, no call needed.</p></div>
+        <div class="row pain"><div class="label">Pain Point Addressed</div>
+          <p><span class="tag">BUG-2044</span><span class="tag">UXR-02</span>Late, silent reassignments <span class="arrow">→</span> alert in seconds, not 8–15 minutes.</p></div>
+      </div>
+    </li>
+
+    <li class="stage" style="--c: var(--s3)">
+      <div class="dot">3</div>
+      <div class="when">Every stop · 40+ a day</div>
+      <div class="card">
+        <h2>Deliver in One Tap</h2>
+        <div class="row"><div class="label">User Action</div>
+          <p>Taps one "Delivered" button on the stop card <span class="arrow">→</span> logged one-handed.</p></div>
+        <div class="row"><div class="label">Internal State</div>
+          <p>"That was quick" <span class="arrow">→</span> keeps momentum across 40+ stops.</p></div>
+        <div class="row pain"><div class="label">Pain Point Addressed</div>
+          <p><span class="tag">BUG-2055</span><span class="tag">UXR-01</span>3 taps across 3 screens <span class="arrow">→</span> one tap, one screen.</p></div>
+      </div>
+    </li>
+
+    <li class="stage" style="--c: var(--s4)">
+      <div class="dot">4</div>
+      <div class="when">Weak signal · end of day</div>
+      <div class="card">
+        <h2>Sync &amp; Close</h2>
+        <div class="row"><div class="label">User Action</div>
+          <p>Keeps tapping offline <span class="arrow">→</span> updates queue and sync automatically on reconnect.</p></div>
+        <div class="row"><div class="label">Internal State</div>
+          <p>"Nothing left to report" <span class="arrow">→</span> ends the shift without texting dispatch.</p></div>
+        <div class="row pain"><div class="label">Pain Point Addressed</div>
+          <p><span class="tag">BUG-2072</span><span class="tag">UXR-09</span>Stale board <span class="arrow">→</span> Dana sees true status without re-keying.</p></div>
+      </div>
+    </li>
+  </ol>
+
+  <section class="adv">
+    <h3>Competitive advantages over the manual workaround (WhatsApp + phone + paper)</h3>
+    <ol class="adv-grid">
+      <li><strong>1. Single source of truth</strong>Every reroute and delivery is recorded → no re-keying, full audit trail.</li>
+      <li><strong>2. Faster than a text</strong>One tap beats typing a WhatsApp message → driver keeps both hands busy.</li>
+      <li><strong>3. Works with weak signal</strong>Offline queue syncs later → no lost messages, no paper manifest.</li>
+    </ol>
+  </section>
+
+  <footer>
+    Sources: problem-hook.md, competitive-and-journey.md, ai-synthesis.md. Stage 1 and offline sync are design assumptions, not research findings.
+  </footer>
+</main>
+</body>
+</html>
