@@ -1,0 +1,8 @@
+RouteLogic
+Imagine you are a Product Manager at RouteLogic, a logistics platform used by regional delivery fleets. Its success was built on handling immense complexity, an all-in-one suite covering everything from global shipping compliance to executive financial reporting. To the C-suite, RouteLogic is the most powerful operating system a modern logistics business could run.
+
+That expanding scope has opened a gap between administrative power and frontline usefulness. The software is technically superior, but internal data shows a sharp decline in usage among the people responsible for real-time fleet coordination. Your largest enterprise account is trialing a leaner competitor, calling RouteLogic an administrative burden that slows their most time-sensitive work, and the board worries the product's complexity is now hindering the very operations it was meant to speed up.
+
+Your challenge. After years of saying yes to everything, RouteLogic has become a collection of specialized features that only a small fraction of customers use, and for the 95% who rely on it daily those extra layers have turned a simple job into a struggle. You have to work out how to strip the distractions and restore the core value while keeping the high-end enterprise capabilities available so they stay out of the everyday user's way.
+
+Your goal: lead the strategy for RouteLogic Velocity, an initiative to reclaim the product's operational simplicity, auditing the current experience with existing user research to decide which features are essential and which are legacy noise, so the platform proves it can still be the fastest tool on the market.
