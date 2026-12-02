@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RouteLogic Velocity — Product Roadmap</title>
+<style>
+  :root{
+    --bg:#f5f7fb;--surface:#fff;--ink:#14213d;--muted:#5b6b86;--line:#e3e8f1;
+    --brand:#1f4fff;--brand-2:#00b3a4;
+    --qw:#16a34a;--qw-bg:#dcfce7;
+    --bb:#2563eb;--bb-bg:#dbeafe;
+    --fi:#d97706;--fi-bg:#fef3c7;
+    --mp:#dc2626;--mp-bg:#fee2e2;
+    --now:#1f4fff;--next:#7c3aed;--later:#64748b;--cut:#dc2626;
+    --radius:14px;--shadow:0 1px 2px rgba(20,33,61,.06),0 6px 18px rgba(20,33,61,.06);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
+  header{background:linear-gradient(120deg,#0b1b4d,#1f4fff 60%,#00b3a4);color:#fff;padding:28px 32px 22px}
+  .brand{display:flex;align-items:center;gap:12px;font-weight:700;letter-spacing:.3px}
+  .logo{width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:18px}
+  h1{margin:10px 0 4px;font-size:28px}
+  .sub{opacity:.9;font-size:14px}
+  .team{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .chip{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);padding:4px 10px;border-radius:999px;font-size:12.5px}
+  main{max-width:1280px;margin:0 auto;padding:24px 24px 60px}
+  .toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px}
+  .filters{display:flex;flex-wrap:wrap;gap:8px}
+  .fbtn{border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:7px 12px;border-radius:999px;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:6px;transition:.15s}
+  .fbtn:hover{border-color:#b8c3d9}
+  .fbtn.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .dot{width:9px;height:9px;border-radius:50%}
+  .search{border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px;min-width:220px;background:var(--surface)}
+  .actions{display:flex;gap:8px}
+  .abtn{border:1px solid var(--line);background:var(--surface);padding:8px 12px;border-radius:10px;font-size:13px;cursor:pointer}
+  .abtn:hover{background:#eef2fb}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow)}
+  .stat b{font-size:24px;display:block}
+  .stat span{font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+  .lanes{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .lane{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);display:flex;flex-direction:column;min-height:260px;overflow:hidden}
+  .lane-head{padding:14px 16px;border-bottom:1px solid var(--line);border-top:5px solid var(--c)}
+  .lane-title{display:flex;align-items:center;justify-content:space-between;font-weight:800;letter-spacing:1px;color:var(--c)}
+  .count{background:var(--c);color:#fff;border-radius:999px;font-size:12px;padding:2px 9px;letter-spacing:0}
+  .lane-desc{font-size:13px;color:var(--muted);margin-top:4px}
+  .lane-body{padding:14px;display:flex;flex-direction:column;gap:12px;flex:1;transition:background .15s}
+  .lane-body.over{background:#eef3ff}
+  .empty{border:2px dashed var(--line);border-radius:12px;padding:22px;text-align:center;color:var(--muted);font-size:13px}
+  .card{background:#fff;border:1px solid var(--line);border-left:5px solid var(--qc);border-radius:12px;padding:12px 14px;cursor:grab;transition:transform .12s,box-shadow .12s}
+  .card:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+  .card.dragging{opacity:.45}
+  .card.hidden{display:none}
+  .card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+  .id{font-size:11.5px;font-weight:700;color:var(--muted);letter-spacing:.5px}
+  .name{font-weight:700;font-size:15px;margin:2px 0 8px}
+  .badge{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;white-space:nowrap;background:var(--qbg);color:var(--qc)}
+  .rationale{font-size:13.5px;color:#334155;margin:0;padding:6px 8px;border-radius:8px;outline:none}
+  .rationale:hover{background:#f8fafc}
+  .rationale:focus{background:#f1f5ff;box-shadow:inset 0 0 0 1px #b9c9ff}
+  .rlabel{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);font-weight:700}
+  .cut{margin-top:26px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+  .cut-head{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-top:5px solid var(--cut);cursor:pointer;user-select:none}
+  .cut-head h2{margin:0;font-size:16px;letter-spacing:1px;color:var(--cut)}
+  .cut-head .lane-desc{margin:2px 0 0}
+  .chev{transition:transform .2s;font-size:18px;color:var(--muted)}
+  .cut.collapsed .chev{transform:rotate(-90deg)}
+  .cut.collapsed .cut-body{display:none}
+  .cut-body{padding:14px;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;min-height:90px}
+  .cut-body.over{background:#fff1f1}
+  .cut-body .card{background:#fcfcfd}
+  .cut-body .card .name{text-decoration:line-through;text-decoration-color:rgba(220,38,38,.55)}
+  .legend{margin-top:26px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;box-shadow:var(--shadow)}
+  .legend h3{margin:0 0 10px;font-size:14px}
+  .matrix{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  .q{border-radius:10px;padding:10px 12px;background:var(--qbg);color:var(--qc);font-size:13px}
+  .q b{display:block;font-size:13.5px}
+  .hint{font-size:12.5px;color:var(--muted);margin-top:10px}
+  footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+  .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;transition:transform .25s;z-index:10}
+  .toast.show{transform:translateX(-50%) translateY(0)}
+  @media (max-width:960px){.lanes{grid-template-columns:1fr}.stats,.matrix{grid-template-columns:repeat(2,1fr)}}
+  @media print{header{-webkit-print-color-adjust:exact;print-color-adjust:exact}.toolbar,.hint,.toast{display:none}.cut.collapsed .cut-body{display:grid}.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="logo">🚚</div>RouteLogic Velocity</div>
+  <h1>Product Roadmap</h1>
+  <div class="sub">Now / Next / Later · Finalized prioritization</div>
+  <div class="team">
+    <span class="chip">👩‍💻 2 Engineers</span>
+    <span class="chip">🎨 1 Designer</span>
+    <span class="chip">🤝 1 CS Lead</span>
+  </div>
+</header>
+
+<main>
+  <div class="toolbar">
+    <div class="filters" id="filters">
+      <button class="fbtn active" data-q="all">All</button>
+      <button class="fbtn" data-q="qw"><span class="dot" style="background:var(--qw)"></span>Quick Win</button>
+      <button class="fbtn" data-q="bb"><span class="dot" style="background:var(--bb)"></span>Big Bet</button>
+      <button class="fbtn" data-q="fi"><span class="dot" style="background:var(--fi)"></span>Fill-In</button>
+      <button class="fbtn" data-q="mp"><span class="dot" style="background:var(--mp)"></span>Money Pit</button>
+    </div>
+    <div class="actions">
+      <input class="search" id="search" placeholder="Search features…">
+      <button class="abtn" id="reset" title="Restore original prioritization">↺ Reset</button>
+      <button class="abtn" onclick="window.print()">🖨 Print</button>
+    </div>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <section class="lanes">
+    <div class="lane" style="--c:var(--now)">
+      <div class="lane-head">
+        <div class="lane-title">NOW <span class="count" data-count="now">0</span></div>
+        <div class="lane-desc">Pilot · 4 weeks · 3 accounts</div>
+      </div>
+      <div class="lane-body" data-lane="now"></div>
+    </div>
+    <div class="lane" style="--c:var(--next)">
+      <div class="lane-head">
+        <div class="lane-title">NEXT <span class="count" data-count="next">0</span></div>
+        <div class="lane-desc">GA Release · Weeks 5–8</div>
+      </div>
+      <div class="lane-body" data-lane="next"></div>
+    </div>
+    <div class="lane" style="--c:var(--later)">
+      <div class="lane-head">
+        <div class="lane-title">LATER <span class="count" data-count="later">0</span></div>
+        <div class="lane-desc">Backlog · Revisit after GA signal</div>
+      </div>
+      <div class="lane-body" data-lane="later"></div>
+    </div>
+  </section>
+
+  <section class="cut" id="cutSection" style="--c:var(--cut)">
+    <div class="cut-head" id="cutToggle">
+      <div>
+        <h2>✂ CUT LIST <span class="count" data-count="cut" style="background:var(--cut)">0</span></h2>
+        <div class="lane-desc">Deliberately descoped — not on this roadmap</div>
+      </div>
+      <span class="chev">▾</span>
+    </div>
+    <div class="cut-body" data-lane="cut"></div>
+  </section>
+
+  <section class="legend">
+    <h3>Quadrant Legend · Value vs. Effort</h3>
+    <div class="matrix">
+      <div class="q" style="--qc:var(--qw);--qbg:var(--qw-bg)"><b>Quick Win</b>High value · Low effort</div>
+      <div class="q" style="--qc:var(--bb);--qbg:var(--bb-bg)"><b>Big Bet</b>High value · High effort</div>
+      <div class="q" style="--qc:var(--fi);--qbg:var(--fi-bg)"><b>Fill-In</b>Low value · Low effort</div>
+      <div class="q" style="--qc:var(--mp);--qbg:var(--mp-bg)"><b>Money Pit</b>Low value · High effort</div>
+    </div>
+    <div class="hint">💡 Drag cards between lanes or into the Cut List. Click a rationale to edit it. Changes are saved in your browser.</div>
+  </section>
+</main>
+
+<footer>RouteLogic Velocity · Roadmap · <span id="year"></span></footer>
+<div class="toast" id="toast"></div>
+
+<script>
+const QUADS = {
+  qw:{label:"Quick Win",c:"var(--qw)",bg:"var(--qw-bg)"},
+  bb:{label:"Big Bet",c:"var(--bb)",bg:"var(--bb-bg)"},
+  fi:{label:"Fill-In",c:"var(--fi)",bg:"var(--fi-bg)"},
+  mp:{label:"Money Pit",c:"var(--mp)",bg:"var(--mp-bg)"}
+};
+
+const DEFAULT = [
+  {id:"B6",name:"Driver Alert Notifications",lane:"now",q:"qw",
+   r:"Highest-impact, lowest-effort fix for coordinators' #1 pain: drivers missing schedule and route changes. Shippable by 2 engineers inside the 4-week pilot and easy to measure across 3 accounts."},
+  {id:"B5",name:"Step Progress Indicator",lane:"later",q:"fi",
+   r:"Nice UX polish that reduces 'where am I?' confusion, but it doesn't move the pilot success metric. Revisit once core workflows are validated."},
+  {id:"B7",name:"Contextual AI ETA Display",lane:"later",q:"bb",
+   r:"High potential value, but needs reliable data pipelines and model validation we can't staff yet. Park until pilot data proves the alert loop works."},
+  {id:"B9",name:"Compliance Audit Trail Export",lane:"later",q:"bb",
+   r:"Important for enterprise and regulated customers, but no pilot account is blocked on it. Pull forward if GA deals require it."},
+  {id:"B1",name:"One-Click Compliance Checklist",lane:"cut",q:"fi",
+   r:"Overlaps with existing customer tooling; weak signal from discovery that coordinators would switch. Not worth the team's limited capacity."},
+  {id:"B2",name:"Smart Daily Report Auto-Fill",lane:"cut",q:"mp",
+   r:"Heavy integration and data-quality effort for a modest time saving. Cost outweighs value at our current team size."},
+  {id:"B3",name:"Shift Handoff Wizard",lane:"cut",q:"fi",
+   r:"Handoffs are already managed via existing channels; low urgency and unclear adoption. Cut to protect focus."},
+  {id:"B4",name:"Mobile-First Coordinator Dashboard",lane:"cut",q:"mp",
+   r:"Coordinators work mainly on desktop; a full mobile rebuild would consume the designer and both engineers for little pilot impact."},
+  {id:"B8",name:"Fleet Analytics Manager View",lane:"cut",q:"mp",
+   r:"Serves a secondary persona (managers) and depends on data we don't yet collect. Out of scope for a coordinator-focused pilot."},
+  {id:"B10",name:"In-App Coordinator Training",lane:"cut",q:"fi",
+   r:"The CS lead can cover onboarding hands-on for 3 pilot accounts. Building in-app training now is premature."}
+];
+
+const KEY = "rlv-roadmap-v1";
+let items = load();
+let filter = "all", query = "";
+
+function load(){
+  try{ const s = JSON.parse(localStorage.getItem(KEY)); if(Array.isArray(s) && s.length) return s; }catch(e){}
+  return JSON.parse(JSON.stringify(DEFAULT));
+}
+function save(){ localStorage.setItem(KEY, JSON.stringify(items)); }
+
+function toast(msg){
+  const t = document.getElementById("toast");
+  t.textContent = msg; t.classList.add("show");
+  clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove("show"),1600);
+}
+
+function cardEl(it){
+  const q = QUADS[it.q];
+  const el = document.createElement("article");
+  el.className = "card"; el.draggable = true; el.dataset.id = it.id;
+  el.style.setProperty("--qc", q.c); el.style.setProperty("--qbg", q.bg);
+  el.innerHTML = `
+    <div class="card-top">
+      <div><div class="id">${it.id}</div><div class="name"></div></div>
+      <span class="badge">${q.label}</span>
+    </div>
+    <div class="rlabel">Rationale</div>
+    <p class="rationale" contenteditable="true" spellcheck="true"></p>`;
+  el.querySelector(".name").textContent = it.name;
+  const r = el.querySelector(".rationale");
+  r.textContent = it.r;
+  r.addEventListener("blur", ()=>{ const v = r.textContent.trim(); if(v !== it.r){ it.r = v; save(); toast("Rationale saved"); } });
+  r.addEventListener("mousedown", e=>e.stopPropagation());
+  el.addEventListener("dragstart", e=>{ el.classList.add("dragging"); e.dataTransfer.setData("text/plain", it.id); });
+  el.addEventListener("dragend", ()=>el.classList.remove("dragging"));
+  return el;
+}
+
+function render(){
+  document.querySelectorAll("[data-lane]").forEach(body=>{
+    const lane = body.dataset.lane;
+    body.innerHTML = "";
+    const list = items.filter(i=>i.lane===lane);
+    if(!list.length){
+      const e = document.createElement("div"); e.className = "empty";
+      e.textContent = lane==="next" ? "No features scheduled — capacity held for pilot learnings & GA hardening." : "Drop a feature here";
+      body.appendChild(e);
+    }
+    list.forEach(it=>{
+      const c = cardEl(it);
+      const hay = (it.id+" "+it.name+" "+it.r).toLowerCase();
+      if((filter!=="all" && it.q!==filter) || (query && !hay.includes(query))) c.classList.add("hidden");
+      body.appendChild(c);
+    });
+    document.querySelectorAll(`[data-count="${lane}"]`).forEach(n=>n.textContent = list.length);
+  });
+  const committed = items.filter(i=>i.lane!=="cut").length;
+  const s = [
+    ["In scope", committed],
+    ["Now (Pilot)", items.filter(i=>i.lane==="now").length],
+    ["Quick Wins in scope", items.filter(i=>i.lane!=="cut" && i.q==="qw").length],
+    ["Cut", items.filter(i=>i.lane==="cut").length]
+  ];
+  document.getElementById("stats").innerHTML = s.map(([l,v])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
+}
+
+document.querySelectorAll("[data-lane]").forEach(body=>{
+  body.addEventListener("dragover", e=>{ e.preventDefault(); body.classList.add("over"); });
+  body.addEventListener("dragleave", ()=>body.classList.remove("over"));
+  body.addEventListener("drop", e=>{
+    e.preventDefault(); body.classList.remove("over");
+    const id = e.dataTransfer.getData("text/plain");
+    const it = items.find(i=>i.id===id);
+    if(it && it.lane!==body.dataset.lane){
+      it.lane = body.dataset.lane;
+      items = items.filter(i=>i!==it).concat(it);
+      save(); render(); toast(`${it.id} moved to ${it.lane.toUpperCase()}`);
+    }
+  });
+});
+
+document.getElementById("filters").addEventListener("click", e=>{
+  const b = e.target.closest(".fbtn"); if(!b) return;
+  document.querySelectorAll(".fbtn").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active"); filter = b.dataset.q; render();
+});
+document.getElementById("search").addEventListener("input", e=>{ query = e.target.value.trim().toLowerCase(); render(); });
+document.getElementById("reset").addEventListener("click", ()=>{
+  if(confirm("Restore the original finalized prioritization? Your edits will be lost.")){
+    localStorage.removeItem(KEY); items = load(); render(); toast("Roadmap reset");
+  }
+});
+document.getElementById("cutToggle").addEventListener("click", ()=>document.getElementById("cutSection").classList.toggle("collapsed"));
+document.getElementById("year").textContent = new Date().getFullYear();
+
+render();
+</script>
+</body>
+</html>

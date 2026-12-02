@@ -1,23 +1,43 @@
-# Roadmap, PRD & Prototype
+# Feature Roadmap, Module 4 · RouteLogic Velocity
 
-> **Module 4 · ★ Deliverable 4.** Repo file `04-roadmap/roadmap-prd-prototype.md` — part of your submission.
-> Do the lab in the **Module 4 · Exercise 1 Guide** (linked from the Module 4 deck), then click **⬇ Download .md** — it saves as this exact file. Commit it here.
-> It becomes the **Roadmap, PRD & Prototype** slide of your Module 6 final deck. (Your Module 4 · Exercise 2 PRD sprint lands in `prd-and-prototype.md`.)
+**Team:** 2 engineers + 1 designer + 1 CS lead
 
-## High-level product roadmap
+## Strategic anchors
+- **Persona:** A driver working through 40 or more stops a day, often in areas with weak signal, who receives Dana's reassignments.
+- **Primary metric:** reporting goes up
+- **Moment of misery:** A route change arrives late and without any alert, so he drives the wrong way before he sees it (BUG-2044, UXR-02). Logging "Mark delivered" takes 3 taps across 3 screens, often with a package in one hand (BUG-2055, UXR-01). So he texts dispatch instead, which keeps the WhatsApp loop that the hook wants to remove.
+- **Guardrail:** user base stable
 
-_Future direction, key milestones, and phased execution over time._
+## Scoring
+| Feature | Value | Effort | Quadrant | Decision | Rationale |
+|---|---|---|---|---|---|
+| B1 One-Click Compliance Checklist | 2 | 3 | Time Sinker | Cut |  |
+| B2 Smart Daily Report Auto-Fill | 2 | 4 | Time Sinker | Cut |  |
+| B3 Shift Handoff Wizard | 1 | 3 | Time Sinker | Cut |  |
+| B4 Mobile-First Coordinator Dashboard | 2 | 5 | Time Sinker | Cut |  |
+| B5 Step Progress Indicator | 1 | 1 | Fill-In | Later |  |
+| B6 Driver Alert Notifications | 5 | 1 | Quick Win | Now |  |
+| B7 Contextual AI ETA Display | 2 | 2 | Fill-In | Later |  |
+| B8 Fleet Analytics Manager View | 1 | 4 | Time Sinker | Cut |  |
+| B9 Compliance Audit Trail Export | 1 | 2 | Fill-In | Later |  |
+| B10 In-App Coordinator Training | 1 | 3 | Time Sinker | Cut |  |
 
-_____
+## Roadmap
+### NOW, Pilot (4 weeks, 3 accounts)
+- **B6 Driver Alert Notifications**, _rationale_
 
-## PRD snippets
+### NEXT, GA Release (weeks 5-8)
+- _(none)_
 
-_The key elements of your simplified PRD._
+### LATER, backlog
+- **B5 Step Progress Indicator**, _rationale_
+- **B7 Contextual AI ETA Display**, _rationale_
+- **B9 Compliance Audit Trail Export**, _rationale_
 
-_____
-
-## Wireframes / prototype
-
-_A visual or interactive model of your proposed solution._
-
-_[screenshot or link to your prototype]_
+### ✂ Cut List
+- **B1 One-Click Compliance Checklist**, _rationale_
+- **B2 Smart Daily Report Auto-Fill**, _rationale_
+- **B3 Shift Handoff Wizard**, _rationale_
+- **B4 Mobile-First Coordinator Dashboard**, _rationale_
+- **B8 Fleet Analytics Manager View**, _rationale_
+- **B10 In-App Coordinator Training**, _rationale_

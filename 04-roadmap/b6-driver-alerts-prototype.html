@@ -1,0 +1,608 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B6 · Driver Alert Notifications · Prototype</title>
+<script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/@babel/standalone@7.25.6/babel.min.js"></script>
+<style>
+  :root{--ink:#14181f;--mute:#6b7280;--line:#e5e7eb;--bg:#f4f5f7;--amber:#f59e0b;--amber-bg:#fff7e6;--green:#16a34a;--green-bg:#e8f7ee;--blue:#2563eb;--blue-bg:#e8efff;--red:#dc2626}
+  *{box-sizing:border-box}
+  body{margin:0;font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+  header{padding:14px 24px;background:#fff;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+  header h1{font-size:16px;margin:0} header small{color:var(--mute)}
+  .wrap{display:grid;grid-template-columns:280px 410px minmax(380px,1fr);gap:20px;padding:20px 24px;align-items:start}
+  @media (max-width:1180px){.wrap{grid-template-columns:280px 410px}.wrap>div:last-child{grid-column:1 / -1}}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:16px}
+  .panel h3{margin:0 0 10px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+  .row{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+  button{font:inherit;cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px}
+  button:hover{background:#f9fafb}
+  button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+  button.seg.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  select{font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line);width:100%;margin-bottom:8px}
+  .hint{color:var(--mute);font-size:12px}
+  /* phone */
+  .phone{width:390px;height:844px;border-radius:44px;background:#0b0d12;padding:12px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+  .screen{position:relative;width:100%;height:100%;border-radius:34px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
+  .sbar{display:flex;justify-content:space-between;align-items:center;padding:12px 22px 6px;font-weight:600;font-size:13px}
+  .sig{display:inline-flex;gap:2px;align-items:flex-end;margin-right:6px}
+  .sig i{display:block;width:3px;background:var(--ink);border-radius:1px}
+  .sig i.off{background:#d1d5db}
+  .chip{display:inline-block;font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;background:#eef0f3}
+  .chip.drive{background:var(--blue-bg);color:var(--blue)}
+  .map{flex:1;margin:8px 14px;border-radius:18px;background:linear-gradient(135deg,#e7eef7,#dfe8e1);position:relative;overflow:hidden}
+  .map svg{position:absolute;inset:0}
+  .card{margin:0 14px 14px;padding:14px;border-radius:16px;background:#fff;border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.06)}
+  .card .lbl{font-size:11px;text-transform:uppercase;color:var(--mute);letter-spacing:.06em}
+  .card .big{font-size:22px;font-weight:700;margin-top:2px}
+  /* alert banner */
+  .banner{position:absolute;left:10px;right:10px;top:40px;z-index:10;background:#fff;border-radius:18px;border:2px solid var(--amber);box-shadow:0 12px 30px rgba(0,0,0,.25);padding:12px 12px 10px;animation:drop .25s ease-out, pulse 1s ease-in-out 3}
+  .banner .tag{font-size:11px;font-weight:800;color:#b45309;letter-spacing:.06em}
+  .banner .txt{font-size:18px;font-weight:700;margin:4px 0 10px;cursor:pointer}
+  .banner .acts{display:flex;gap:8px}
+  .banner .acts button{flex:1;padding:10px;border-radius:12px;font-weight:700}
+  @keyframes drop{from{transform:translateY(-30px);opacity:0}to{transform:none;opacity:1}}
+  @keyframes pulse{0%,100%{box-shadow:0 12px 30px rgba(0,0,0,.25)}50%{box-shadow:0 0 0 8px rgba(245,158,11,.35)}}
+  /* route screen */
+  .rhead{padding:6px 16px 10px;border-bottom:1px solid var(--line)}
+  .rhead .t{display:flex;justify-content:space-between;align-items:center}
+  .rhead h2{font-size:17px;margin:4px 0 0}
+  .sync{font-size:12px;color:var(--mute)} .sync.ok{color:var(--green)} .sync.warn{color:#b45309}
+  .what{margin:10px 14px 0;border-radius:12px;background:var(--amber-bg);border:1px solid #fde3b0;padding:8px 12px;font-size:13px;cursor:pointer}
+  .what ul{margin:6px 0 0;padding-left:18px}
+  .list{flex:1;overflow:auto;padding:6px 14px 90px}
+  .stop{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:10px;margin:4px 0;border:1px solid var(--line)}
+  .stop.hl{border-color:var(--amber);background:var(--amber-bg)}
+  .stop.ghost{text-decoration:line-through;color:var(--mute);background:#fafafa;border-style:dashed}
+  .stop .n{font-weight:700;margin-right:8px}
+  .flag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--amber);color:#fff;text-decoration:none;display:inline-block}
+  .flag.gray{background:#9ca3af}
+  .pinned{position:absolute;left:14px;right:14px;bottom:18px}
+  .pinned button{width:100%;min-height:56px;border-radius:16px;font-size:18px;font-weight:800}
+  .catch{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--mute);gap:10px}
+  .spin{width:28px;height:28px;border:3px solid #e5e7eb;border-top-color:var(--ink);border-radius:50%;animation:sp 0.8s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  /* success */
+  .succ{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;gap:6px}
+  .check{width:96px;height:96px;border-radius:50%;background:var(--green);color:#fff;font-size:54px;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+  .mini{width:100%;margin-top:18px;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:left;background:#fafafa}
+  /* dispatcher + metrics */
+  table{width:100%;border-collapse:collapse;font-size:12.5px}
+  th,td{text-align:left;padding:6px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--mute);font-weight:600}
+  .b{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap}
+  .b-grey{background:#eef0f3;color:#4b5563}.b-blue{background:var(--blue-bg);color:var(--blue)}
+  .b-green{background:var(--green-bg);color:var(--green)}.b-amber{background:var(--amber);color:#fff}
+  tr.esc td{background:var(--amber-bg)}
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .kpi{border:1px solid var(--line);border-radius:10px;padding:10px}
+  .kpi .v{font-size:22px;font-weight:800}
+  .kpi .s{font-size:11.5px;color:var(--mute)}
+  .pass{color:var(--green);font-weight:700}.fail{color:var(--red);font-weight:700}
+  .log{max-height:180px;overflow:auto;font:12px/1.5 ui-monospace,Menlo,monospace;color:#374151}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel" data-presets="react">
+const { useState, useEffect } = React;
+
+// ---------- constants (from PRD) ----------
+const DELIVERY_SLA_MS = 30000;   // FR2
+const RETRY_MS = 10000;          // FR5
+const BATCH_MS = 60000;          // Smart behavior: 3+ changes within 60s
+const ESCALATE_MS = 5 * 60000;   // Smart behavior: not seen after 5 min
+const GHOST_MS = 60000;          // removed stops stay visible (struck through) for 60s
+const ACK_WINDOW_MS = 120000;    // primary metric: ack within 2 min
+const MAX_WORDS = 8;             // FR3
+const FALLBACK = "Route updated · Tap to view";
+const EMPTY = "No stops left · Contact dispatch";
+
+const STREETS = ["Elm St","Oak Ave","Pine Rd","Maple Dr","Cedar Ln","Birch Way","Harbor Rd","Mill St","Station Rd","Church St",
+  "Park Ave","River Rd","Hill St","Lake Dr","Bridge St","King St","Queen St","Market St","School Ln","Forest Rd"];
+const streetFor = n => STREETS[(n + 16) % STREETS.length];
+const kmFor = n => (0.4 + (n % 7) * 0.3).toFixed(1);
+const makeRoute = () => Array.from({ length: 40 }, (_, i) => ({ n: i + 1, street: streetFor(i + 1), km: kmFor(i + 1), done: i + 1 < 23 }));
+const nextStop = route => route.find(x => !x.done) || null;
+const fmt = t => (t ? new Date(t).toLocaleTimeString("en-GB") : "—");
+const secs = ms => (ms / 1000).toFixed(1) + "s";
+const median = a => { if (!a.length) return null; const b = [...a].sort((x, y) => x - y); const m = Math.floor(b.length / 2); return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; };
+const p90 = a => { if (!a.length) return null; const b = [...a].sort((x, y) => x - y); return b[Math.min(b.length - 1, Math.ceil(b.length * 0.9) - 1)]; };
+
+// ---------- alert copy: built ONLY from payload fields (hallucination guard) ----------
+const VERB = { remove: "removed", missing: "removed", reassign: "reassigned", add: "added", reorder: "moved" };
+const wordCount = t => t.split(/\s+/).filter(w => w && w !== "·").length;
+const guard = t => (wordCount(t) <= MAX_WORDS ? t : FALLBACK);
+const nextLabel = nx => (nx && nx.n != null && nx.street ? `#${nx.n} ${nx.street}` : null);
+
+function buildCopy(c, next) {
+  if (!next) return EMPTY;
+  const nx = nextLabel(next);
+  if (!nx) return FALLBACK;
+  if (c.type === "revert") return guard(`Change reverted · Next: ${nx}`);
+  if (c.stopN == null || !VERB[c.type]) return FALLBACK;
+  if ((c.type === "remove" || c.type === "reassign") && c.wasNext)
+    return guard(`Stop #${c.stopN} ${c.type === "remove" ? "cancelled" : "reassigned"} · Go to ${nx}`);
+  return guard(`Stop #${c.stopN} ${VERB[c.type]} · Next: ${nx}`);
+}
+function batchCopy(k, next) {
+  if (!next) return EMPTY;
+  const nx = nextLabel(next);
+  return nx ? guard(`${k} stops changed · Next: ${nx}`) : FALLBACK;
+}
+function driverDescribe(c) {
+  if (c.type === "revert") return "Change reverted";
+  if (c.type === "clear") return "Remaining stops removed";
+  if (c.stopN == null) return "Route updated";
+  return `Stop #${c.stopN} ${VERB[c.type]}`;
+}
+
+// ---------- state ----------
+function init() {
+  const r = makeRoute();
+  return {
+    offset: 0, clock: Date.now(), seq: 0, nextNewN: 41,
+    serverRoute: r, route: r, routeVersion: 0,
+    changes: [], signal: "good", driving: true, sound: true,
+    screen: "drive", alert: null, lastAlert: null, alertKey: 0,
+    highlights: {}, ghosts: [], catchingUp: 0, successAt: 0, lastAck: null,
+    ackTimes: [], stats: { drivingAlerts: 0, autoOpened: 0, staleOpens: 0 },
+    log: [],
+  };
+}
+const nowOf = s => Date.now() + s.offset;
+const addLog = (log, t, msg) => [{ t, msg }, ...log].slice(0, 80);
+
+// Dispatcher (Dana) saves a change -> FR1: exactly 1 alert per change, sent on save
+function dispatchChange(s, type) {
+  const clock = nowOf(s);
+  const route = s.serverRoute;
+  const up = route.filter(x => !x.done);
+  const id = s.seq + 1;
+  const base = {
+    id, type, by: "Dana", changedAt: clock,
+    status: s.signal === "offline" ? "pending" : "sent",
+    attempts: 0, nextAttemptAt: clock + 2000, reconnect: false,
+    deliveredAt: null, ackTapAt: null, ackArriveAt: null, ackedAt: null, ackQueued: false,
+    prevRoute: route,
+  };
+  if (type === "completed") {
+    const d = route.filter(x => x.done).slice(-1)[0];
+    const c = { ...base, status: "rejected", stopN: d.n, targetNs: [d.n], label: `Edit stop #${d.n}`, routeAfter: null };
+    return { ...s, seq: id, changes: [...s.changes, c], log: addLog(s.log, clock, `Change #${id} rejected · stop #${d.n} already completed (no driver alert)`) };
+  }
+  if (!up.length) return { ...s, log: addLog(s.log, clock, "No pending stops to change") };
+  let c, after, nextNewN = s.nextNewN;
+  if (type === "remove" || type === "missing") {
+    const t = up[0];
+    after = route.filter(x => x.n !== t.n);
+    c = { ...base, stopN: type === "missing" ? null : t.n, targetNs: [t.n], wasNext: true,
+      label: `Stop #${t.n} removed${type === "missing" ? " (payload missing stop #)" : ""}` };
+  } else if (type === "reassign") {
+    const t = up[Math.min(2, up.length - 1)];
+    after = route.filter(x => x.n !== t.n);
+    c = { ...base, stopN: t.n, targetNs: [t.n], wasNext: t === up[0], label: `Stop #${t.n} reassigned to Luis` };
+  } else if (type === "add") {
+    const n = nextNewN++;
+    const ns = { n, street: streetFor(n), km: kmFor(n), done: false };
+    const i = route.indexOf(up[0]);
+    after = [...route.slice(0, i), ns, ...route.slice(i)];
+    c = { ...base, stopN: n, targetNs: [n], label: `Stop #${n} added (${ns.street})` };
+  } else if (type === "reorder") {
+    if (up.length < 2) return { ...s, log: addLog(s.log, clock, "Not enough stops to reorder") };
+    const t = up[up.length - 1];
+    const rest = route.filter(x => x.n !== t.n);
+    const i = rest.indexOf(up[0]);
+    after = [...rest.slice(0, i), t, ...rest.slice(i)];
+    c = { ...base, stopN: t.n, targetNs: [t.n], label: `Stop #${t.n} moved to next` };
+  } else if (type === "clear") {
+    after = route.filter(x => x.done);
+    c = { ...base, stopN: up.length, targetNs: up.map(x => x.n), label: `All ${up.length} remaining stops removed` };
+  }
+  c.routeAfter = after;
+  return { ...s, seq: id, nextNewN, serverRoute: after, changes: [...s.changes, c],
+    log: addLog(s.log, clock, `Change #${id} saved by Dana · ${c.label} · alert sent`) };
+}
+
+function revertLast(s) {
+  const clock = nowOf(s);
+  const last = [...s.changes].reverse().find(c => c.routeAfter && !["rejected", "cancelled"].includes(c.status));
+  if (!last || last.type === "revert" || last.routeAfter !== s.serverRoute)
+    return { ...s, log: addLog(s.log, clock, "Nothing to revert (only the latest change can be reverted)") };
+  if (clock - last.changedAt > 60000) return { ...s, log: addLog(s.log, clock, `Revert window (60s) passed for change #${last.id}`) };
+  if (last.status === "sent" || last.status === "pending") {
+    return { ...s, serverRoute: last.prevRoute,
+      changes: s.changes.map(c => (c.id === last.id ? { ...c, status: "cancelled" } : c)),
+      log: addLog(s.log, clock, `Change #${last.id} reverted before delivery · alert cancelled`) };
+  }
+  const id = s.seq + 1;
+  const c = { id, type: "revert", by: "Dana", changedAt: clock, status: s.signal === "offline" ? "pending" : "sent",
+    attempts: 0, nextAttemptAt: clock + 2000, reconnect: false, deliveredAt: null, ackTapAt: null, ackArriveAt: null,
+    ackedAt: null, ackQueued: false, stopN: last.stopN, targetNs: last.targetNs, revertOf: last.id,
+    label: `Revert change #${last.id}`, prevRoute: s.serverRoute, routeAfter: last.prevRoute };
+  return { ...s, seq: id, serverRoute: last.prevRoute, changes: [...s.changes, c],
+    log: addLog(s.log, clock, `Change #${id} saved by Dana · revert of #${last.id} · alert sent`) };
+}
+
+// Delivery to the device: apply route atomically with the alert (FR4: never show stale route)
+function applyDelivery(s, ids, clock) {
+  const maxId = Math.max(...ids);
+  const all = new Set(ids);
+  let changes = s.changes.map(c => {
+    // FR6: in-order. Anything older still in flight is delivered with the newer one.
+    if (c.id < maxId && (c.status === "sent" || c.status === "pending")) { all.add(c.id); return { ...c, status: "delivered", deliveredAt: clock }; }
+    return c;
+  });
+  const delivered = changes.filter(c => all.has(c.id)).sort((a, b) => a.id - b.id);
+  const last = delivered[delivered.length - 1];
+  const newer = last.id > s.routeVersion;
+  const route = newer ? last.routeAfter : s.route;
+
+  const batch = s.alert && clock - s.alert.firstAt <= BATCH_MS;
+  let highlights = batch ? { ...s.highlights } : {};
+  let ghosts = [...s.ghosts];
+  let log = s.log;
+  const LBL = { add: "Added", reorder: "Moved", revert: "Reverted", remove: "Removed", missing: "Removed", reassign: "Reassigned", clear: "Removed" };
+  delivered.forEach(c => c.targetNs.forEach(n => {
+    if (c.routeAfter.some(x => x.n === n)) { highlights[n] = LBL[c.type]; ghosts = ghosts.filter(g => g.stop.n !== n); }
+    else {
+      delete highlights[n];
+      const idx = c.prevRoute.findIndex(x => x.n === n);
+      if (idx >= 0) {
+        const after = c.prevRoute.slice(idx + 1).find(x => c.routeAfter.some(y => y.n === x.n));
+        ghosts.push({ stop: c.prevRoute[idx], beforeN: after ? after.n : null, until: clock + GHOST_MS, label: c.type === "reassign" ? "Reassigned" : "Removed" });
+      }
+    }
+  }));
+
+  if (s.alert && !batch) {
+    changes = changes.map(c => (s.alert.ids.includes(c.id) && c.status === "delivered" && !c.ackTapAt ? { ...c, status: "superseded" } : c));
+    log = addLog(log, clock, `Older alert (changes ${s.alert.ids.map(i => "#" + i).join(", ")}) superseded by newer change`);
+  }
+  const ids2 = [...all].sort((a, b) => a - b);
+  const alertIds = batch ? [...s.alert.ids, ...ids2] : ids2;
+  const nx = nextStop(route);
+  const text = last.type === "revert" ? buildCopy(last, nx) : alertIds.length > 1 ? batchCopy(alertIds.length, nx) : buildCopy(last, nx);
+  const alert = { ids: alertIds, text, firstAt: batch ? s.alert.firstAt : clock, shownAt: clock, key: s.alertKey + 1, version: last.id };
+  log = addLog(log, clock, `Alert shown on Marco's phone: "${text}"${batch ? " (batched)" : ""}`);
+  return { ...s, changes, route, routeVersion: newer ? last.id : s.routeVersion, highlights, ghosts, alert, alertKey: alert.key, log,
+    stats: { ...s.stats, drivingAlerts: s.stats.drivingAlerts + (s.driving ? 1 : 0) } };
+}
+
+function tick(s, realNow) {
+  const clock = realNow + s.offset;
+  const online = s.signal !== "offline";
+  let log = s.log, reconnected = false;
+  const deliveredNow = [];
+  const changes = s.changes.map(c => {
+    if (c.status === "sent" || c.status === "pending") {
+      if (!online) return c.status === "pending" ? c : { ...c, status: "pending" };
+      if (c.status === "pending") { reconnected = true; return { ...c, status: "sent", reconnect: true, nextAttemptAt: clock + 1500 }; }
+      if (clock >= c.nextAttemptAt) {
+        const attempts = c.attempts + 1;
+        if (s.signal === "good" || c.reconnect || attempts >= 3) { deliveredNow.push(c.id); return { ...c, attempts, status: "delivered", deliveredAt: clock }; }
+        log = addLog(log, clock, `Change #${c.id}: delivery attempt ${attempts} failed (weak signal) · retry in 10s`);
+        return { ...c, attempts, nextAttemptAt: clock + RETRY_MS };
+      }
+      return c;
+    }
+    if (c.ackQueued && online) return { ...c, ackQueued: false, ackArriveAt: clock + 1000 };
+    if (c.status === "delivered" && c.ackArriveAt && online && clock >= c.ackArriveAt) {
+      log = addLog(log, clock, `Change #${c.id}: Seen ✓ received by Dana`);
+      return { ...c, status: "seen", ackedAt: clock };
+    }
+    return c;
+  });
+  if (reconnected) log = addLog(log, clock, "Reconnected · fetching missed changes before showing route");
+  let next = { ...s, clock, changes, log, catchingUp: reconnected ? clock + 1500 : s.catchingUp, ghosts: s.ghosts.filter(g => g.until > clock) };
+  if (deliveredNow.length) next = applyDelivery(next, deliveredNow, clock);
+  if (next.screen === "success" && next.driving && clock - next.successAt >= 3000) next = { ...next, screen: "drive" };
+  return next;
+}
+
+// FR7: one tap "Got it"
+function ack(s) {
+  if (!s.alert) return s;
+  const clock = nowOf(s);
+  const online = s.signal !== "offline";
+  const delay = s.signal === "good" ? 800 : 3000;
+  const changes = s.changes.map(c => (s.alert.ids.includes(c.id) && c.status === "delivered"
+    ? { ...c, ackTapAt: clock, ackArriveAt: online ? clock + delay : null, ackQueued: !online } : c));
+  return { ...s, changes, lastAlert: s.alert, alert: null, screen: "success", successAt: clock,
+    lastAck: { ids: s.alert.ids, at: clock, online }, ackTimes: [...s.ackTimes, clock - s.alert.shownAt],
+    log: addLog(s.log, clock, `Marco tapped "Got it"${online ? "" : " (offline · ack queued)"}`) };
+}
+function openAlert(s) {
+  if (!s.alert) return { ...s, screen: "route" };
+  const stale = s.routeVersion < s.alert.version;
+  return { ...s, screen: "route", stats: { ...s.stats, staleOpens: s.stats.staleOpens + (stale ? 1 : 0) } };
+}
+
+// ---------- eval: copy accuracy / hallucination guard ----------
+function runCopyEval() {
+  const types = ["remove", "add", "reassign", "reorder", "revert"];
+  let pass = 0, halluc = 0; const fails = [];
+  for (let i = 0; i < 50; i++) {
+    const c = { type: types[i % 5], stopN: i % 7 === 0 ? null : 10 + i, wasNext: i % 2 === 0 };
+    const next = i % 13 === 0 ? null : { n: 60 + i, street: i % 11 === 0 ? undefined : STREETS[i % STREETS.length] };
+    const out = buildCopy(c, next);
+    const allowed = new Set([c.stopN, next && next.n].filter(x => x != null).map(String));
+    const nums = (out.match(/#(\d+)/g) || []).map(x => x.slice(1));
+    const invented = nums.some(n => !allowed.has(n)) || STREETS.some(st => out.includes(st) && !(next && next.street === st));
+    const missing = !next || next.street == null || (c.type !== "revert" && c.stopN == null);
+    let ok = wordCount(out) <= MAX_WORDS && !invented;
+    ok = missing ? ok && (out === FALLBACK || out === EMPTY)
+                 : ok && out.includes(`#${next.n} ${next.street}`) && (c.type === "revert" || out.includes(`#${c.stopN}`));
+    if (invented) halluc++;
+    if (ok) pass++; else fails.push(out);
+  }
+  return { pass, total: 50, halluc, fails };
+}
+
+// ---------- UI ----------
+function Signal({ level }) {
+  const on = level === "good" ? 4 : level === "weak" ? 1 : 0;
+  return <span className="sig">{[5, 8, 11, 14].map((h, i) => <i key={i} style={{ height: h }} className={i < on ? "" : "off"} />)}</span>;
+}
+
+function badge(c, clock) {
+  if (c.status === "rejected") return ["Stop already completed", "b-grey"];
+  if (c.status === "cancelled") return ["Cancelled before delivery", "b-grey"];
+  if (c.status === "superseded") return ["Superseded", "b-grey"];
+  if (c.status === "seen") return [`Seen ✓ ${fmt(c.ackedAt)}`, "b-green"];
+  if (clock - c.changedAt > ESCALATE_MS) return ["Not seen · Call?", "b-amber"];
+  if (c.status === "pending") return ["Pending · driver offline", "b-grey"];
+  if (c.status === "sent") return [c.attempts ? `Retrying (${c.attempts} failed)` : "Sent", "b-grey"];
+  return [c.ackTapAt ? "Delivered · ack in transit" : "Delivered", "b-blue"];
+}
+
+function App() {
+  const [s, setS] = useState(init);
+  const [changeType, setChangeType] = useState("remove");
+  const [whatOpen, setWhatOpen] = useState(true);
+  const [evalRes, setEvalRes] = useState(null);
+
+  useEffect(() => { const t = setInterval(() => setS(x => tick(x, Date.now())), 250); return () => clearInterval(t); }, []);
+  useEffect(() => {
+    if (!s.alertKey || !s.sound) return;
+    try {
+      const A = window.AudioContext || window.webkitAudioContext;
+      window.__ac = window.__ac || new A();
+      const ac = window.__ac;
+      [0, 0.18].forEach(d => { const o = ac.createOscillator(), g = ac.createGain(); o.type = "square"; o.frequency.value = 880; g.gain.value = 0.05; o.connect(g); g.connect(ac.destination); o.start(ac.currentTime + d); o.stop(ac.currentTime + d + 0.12); });
+    } catch (e) {}
+    if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+  }, [s.alertKey]);
+
+  const act = fn => setS(x => fn(x));
+  const clock = s.clock;
+  const next = nextStop(s.route);
+  const doneCount = s.route.filter(x => x.done).length;
+  const catching = s.catchingUp > clock;
+  const shownAlert = s.alert || s.lastAlert;
+  const alertChanges = shownAlert ? s.changes.filter(c => shownAlert.ids.includes(c.id)) : [];
+
+  // metrics
+  const eligible = s.changes.filter(c => ["sent", "pending", "delivered", "seen"].includes(c.status));
+  const ackedIn2 = eligible.filter(c => c.ackedAt && c.ackedAt - c.changedAt <= ACK_WINDOW_MS).length;
+  const primary = eligible.length ? Math.round((ackedIn2 / eligible.length) * 100) : null;
+  const lat = s.changes.filter(c => c.deliveredAt && !c.reconnect).map(c => c.deliveredAt - c.changedAt);
+  const latP90 = p90(lat);
+  const ackMed = median(s.ackTimes);
+
+  const sync = s.signal === "offline" ? ["Offline · last synced " + fmt(s.changes.filter(c => c.deliveredAt).map(c => c.deliveredAt).sort().slice(-1)[0] || null), "warn"]
+    : catching ? ["Catching up…", "warn"] : ["Up to date", "ok"];
+
+  // build route list w/ ghosts
+  const pending = s.route.filter(x => !x.done);
+  const rows = [];
+  pending.forEach(st => {
+    s.ghosts.filter(g => g.beforeN === st.n).forEach(g => rows.push({ ghost: true, ...g }));
+    rows.push({ ghost: false, stop: st });
+  });
+  s.ghosts.filter(g => g.beforeN === null || !pending.some(p => p.n === g.beforeN)).forEach(g => rows.push({ ghost: true, ...g }));
+
+  const ackRows = s.lastAck ? s.changes.filter(c => s.lastAck.ids.includes(c.id)) : [];
+
+  return (
+    <>
+      <header>
+        <div><h1>B6 · Driver Alert Notifications <small>· High-fidelity prototype</small></h1>
+          <small>Persona: Marco, a driver on a 40+ stop route with weak signal · Moment of misery: BUG-2044 / UXR-02</small></div>
+        <small>Sim clock {fmt(clock)}</small>
+      </header>
+      <div className="wrap">
+        {/* LEFT: controls */}
+        <div>
+          <div className="panel">
+            <h3>Dana · simulate dispatch change</h3>
+            <select value={changeType} onChange={e => setChangeType(e.target.value)}>
+              <option value="remove">Remove next stop</option>
+              <option value="add">Add new stop (as next)</option>
+              <option value="reassign">Reassign a stop to another driver</option>
+              <option value="reorder">Reorder: move last stop to next</option>
+            </select>
+            <button className="primary" style={{ width: "100%" }} onClick={() => act(x => dispatchChange(x, changeType))}>Save change → send alert</button>
+          </div>
+          <div className="panel">
+            <h3>Edge cases</h3>
+            <div className="row">
+              <button onClick={() => act(x => ["add", "reassign", "reorder"].reduce((a, t) => dispatchChange(a, t), x))}>Burst: 3 changes</button>
+              <button onClick={() => act(revertLast)}>Revert last change</button>
+            </div>
+            <div className="row">
+              <button onClick={() => act(x => dispatchChange(x, "completed"))}>Edit completed stop</button>
+              <button onClick={() => act(x => dispatchChange(x, "missing"))}>Payload missing stop #</button>
+            </div>
+            <div className="row">
+              <button onClick={() => act(x => dispatchChange(x, "clear"))}>Clear remaining stops</button>
+              <button onClick={() => act(x => ({ ...x, offset: x.offset + ESCALATE_MS, log: addLog(x.log, nowOf(x) + ESCALATE_MS, "⏩ Fast-forward +5 min") }))}>⏩ +5 min</button>
+            </div>
+          </div>
+          <div className="panel">
+            <h3>Marco's conditions</h3>
+            <div className="hint">Signal</div>
+            <div className="row">
+              {["good", "weak", "offline"].map(g => (
+                <button key={g} className={"seg" + (s.signal === g ? " on" : "")}
+                  onClick={() => act(x => (x.signal === g ? x : { ...x, signal: g, log: addLog(x.log, nowOf(x), `Signal → ${g}`) }))}>{g[0].toUpperCase() + g.slice(1)}</button>
+              ))}
+            </div>
+            <div className="hint">Driving</div>
+            <div className="row">
+              {[true, false].map(d => <button key={String(d)} className={"seg" + (s.driving === d ? " on" : "")} onClick={() => act(x => ({ ...x, driving: d }))}>{d ? "On" : "Off"}</button>)}
+              <button className={"seg" + (s.sound ? " on" : "")} onClick={() => act(x => ({ ...x, sound: !x.sound }))}>🔊 Sound</button>
+            </div>
+            <div className="hint">Good: delivered in about 2s. Weak: attempts fail, with a retry every 10s, so delivery takes about 22s. Offline: queued, then caught up on reconnect.</div>
+          </div>
+          <button style={{ width: "100%" }} onClick={() => { setS(init()); setEvalRes(null); }}>Reset prototype</button>
+        </div>
+
+        {/* CENTER: phone */}
+        <div className="phone">
+          <div className="screen">
+            <div className="sbar">
+              <span>{new Date(clock).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}</span>
+              <span>{s.driving && <span className="chip drive" style={{ marginRight: 8 }}>🚚 Driving</span>}<Signal level={s.signal} />{s.signal === "offline" && <b style={{ color: "var(--red)", fontSize: 11 }}>No signal</b>}</span>
+            </div>
+
+            {/* Screen 1: entry point (driving) */}
+            {s.screen === "drive" && (<>
+              <div className="map">
+                <svg viewBox="0 0 360 400" preserveAspectRatio="none">
+                  <path d="M40 380 C 90 300, 60 240, 150 210 S 260 120, 320 30" stroke="#2563eb" strokeWidth="6" fill="none" strokeLinecap="round" />
+                  <circle cx="40" cy="380" r="9" fill="#2563eb" stroke="#fff" strokeWidth="3" />
+                  <circle cx="320" cy="30" r="9" fill="#14181f" />
+                </svg>
+              </div>
+              <div className="card">
+                <div className="lbl">Next stop · {doneCount}/{doneCount + pending.length} done</div>
+                {next ? <><div className="big">#{next.n} · {next.street}</div><div className="hint">{next.km} km</div></>
+                      : <div className="big">{EMPTY}</div>}
+                <button style={{ marginTop: 10, width: "100%" }} onClick={() => act(x => ({ ...x, screen: "route" }))}>View route</button>
+              </div>
+            </>)}
+
+            {/* Screen 2: feature core (updated route) */}
+            {s.screen === "route" && (<>
+              <div className="rhead">
+                <div className="t">
+                  <button onClick={() => act(x => ({ ...x, screen: "drive" }))}>‹ Back</button>
+                  <span className={"sync " + sync[1]}>● {sync[0]}</span>
+                </div>
+                <h2>{s.routeVersion ? `Route updated · v${s.routeVersion}` : "Today's route"}</h2>
+              </div>
+              {catching ? (
+                <div className="catch"><div className="spin" /><b>Catching up…</b><span className="hint">Fetching missed changes before showing your route</span></div>
+              ) : (<>
+                <div className="card" style={{ marginTop: 10 }}>
+                  <div className="lbl">Next stop</div>
+                  {next ? <><div className="big">#{next.n} · {next.street}</div><div className="hint">{next.km} km</div></> : <div className="big">{EMPTY}</div>}
+                </div>
+                {alertChanges.length > 0 && (
+                  <div className="what" onClick={() => setWhatOpen(!whatOpen)}>
+                    <b>What changed ({alertChanges.length})</b> {whatOpen ? "▴" : "▾"}
+                    {whatOpen && <ul>{alertChanges.map(c => <li key={c.id}>{driverDescribe(c)} by {c.by} · {fmt(c.changedAt).slice(0, 5)}</li>)}</ul>}
+                  </div>
+                )}
+                <div className="list">
+                  {doneCount > 0 && <div className="stop" style={{ color: "var(--mute)" }}><span>✓ {doneCount} stops delivered</span></div>}
+                  {rows.map((r, i) => r.ghost ? (
+                    <div key={"g" + r.stop.n + i} className="stop ghost"><span><span className="n">#{r.stop.n}</span>{r.stop.street}</span><span className="flag gray">{r.label}</span></div>
+                  ) : (
+                    <div key={r.stop.n} className={"stop" + (s.highlights[r.stop.n] ? " hl" : "")}>
+                      <span><span className="n">#{r.stop.n}</span>{r.stop.street}</span>
+                      {s.highlights[r.stop.n] ? <span className="flag">{s.highlights[r.stop.n]}</span> : <span className="hint">{r.stop.km} km</span>}
+                    </div>
+                  ))}
+                  {!pending.length && <div className="stop"><b>{EMPTY}</b></div>}
+                </div>
+                {s.alert && <div className="pinned"><button className="primary" onClick={() => act(ack)}>Got it</button></div>}
+              </>)}
+            </>)}
+
+            {/* Screen 3: success */}
+            {s.screen === "success" && (
+              <div className="succ">
+                <div className="check">✓</div>
+                <h2 style={{ margin: 0 }}>{s.lastAck && s.lastAck.online ? "Dana has been notified" : "Saved · Dana will be notified when you're back online"}</h2>
+                <div className="hint">Acknowledged at {fmt(s.lastAck && s.lastAck.at)}</div>
+                <div className="mini">
+                  <div className="hint" style={{ marginBottom: 6 }}>Dana's view</div>
+                  {ackRows.map(c => { const [t, cl] = badge(c, clock); return (
+                    <div key={c.id} style={{ display: "flex", justifyContent: "space-between", margin: "4px 0" }}><span>{c.label}</span><span className={"b " + cl}>{t}</span></div>); })}
+                </div>
+                <button style={{ marginTop: 16, width: "100%", minHeight: 48 }} onClick={() => act(x => ({ ...x, screen: "route" }))}>Back to route</button>
+                {s.driving && <div className="hint">Closing in {Math.max(0, Math.ceil((3000 - (clock - s.successAt)) / 1000))}s (driving)</div>}
+              </div>
+            )}
+
+            {/* Alert banner (entry point) overlays any screen */}
+            {s.alert && (
+              <div className="banner" key={s.alert.key}>
+                <div className="tag">⚠ ROUTE CHANGED · {Math.max(0, Math.round((clock - s.alert.shownAt) / 1000))}s ago</div>
+                <div className="txt" onClick={() => act(openAlert)}>{s.alert.text}</div>
+                <div className="acts">
+                  <button className="primary" onClick={() => act(ack)}>Got it</button>
+                  {!s.driving && s.screen !== "route" && <button onClick={() => act(openAlert)}>View route</button>}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* RIGHT: dispatcher + evals */}
+        <div>
+          <div className="panel">
+            <h3>Dana · dispatcher view (driver: Marco)</h3>
+            {!s.changes.length ? <div className="hint">No changes yet. Use "Save change → send alert".</div> : (
+              <table><thead><tr><th>#</th><th>Change</th><th>Saved</th><th>Status</th></tr></thead><tbody>
+                {[...s.changes].reverse().map(c => { const [t, cl] = badge(c, clock); return (
+                  <tr key={c.id} className={cl === "b-amber" ? "esc" : ""}><td>{c.id}</td><td>{c.label}</td><td>{fmt(c.changedAt)}</td><td><span className={"b " + cl}>{t}</span></td></tr>); })}
+              </tbody></table>
+            )}
+          </div>
+
+          <div className="panel">
+            <h3>Success metrics &amp; evals</h3>
+            <div className="kpis">
+              <div className="kpi"><div className="s">PRIMARY · acknowledged in app ≤ 2 min</div>
+                <div className="v">{primary == null ? "—" : primary + "%"}</div><div className="s">target ≥ 80% · {ackedIn2}/{eligible.length}</div></div>
+              <div className="kpi"><div className="s">FR2 · p90 delivery latency</div>
+                <div className={"v " + (latP90 == null ? "" : latP90 <= DELIVERY_SLA_MS ? "pass" : "fail")}>{latP90 == null ? "—" : secs(latP90)}</div><div className="s">target ≤ 30s (excl. offline catch-up)</div></div>
+              <div className="kpi"><div className="s">EVAL · alert → Got it (median)</div>
+                <div className={"v " + (ackMed == null ? "" : ackMed <= 5000 ? "pass" : "fail")}>{ackMed == null ? "—" : secs(ackMed)}</div><div className="s">target ≤ 5s · 1 tap</div></div>
+            </div>
+            <table style={{ marginTop: 12 }}><tbody>
+              <tr><td>Safety · alerts while driving that opened full-screen automatically</td><td className={s.stats.autoOpened ? "fail" : "pass"}>{s.stats.autoOpened} / {s.stats.drivingAlerts}</td></tr>
+              <tr><td>Safety · stale route shown after tapping an alert (FR4)</td><td className={s.stats.staleOpens ? "fail" : "pass"}>{s.stats.staleOpens}</td></tr>
+              <tr><td>Copy · current alert ≤ 8 words (FR3)</td><td>{s.alert ? <span className={wordCount(s.alert.text) <= MAX_WORDS ? "pass" : "fail"}>{wordCount(s.alert.text)} words</span> : "—"}</td></tr>
+              <tr><td>Copy accuracy · 50 scripted changes, 0 invented data
+                <div><button style={{ marginTop: 6 }} onClick={() => setEvalRes(runCopyEval())}>Run eval</button></div></td>
+                <td>{evalRes ? <span className={evalRes.pass === evalRes.total && !evalRes.halluc ? "pass" : "fail"}>{evalRes.pass}/{evalRes.total} pass · {evalRes.halluc} invented</span> : "—"}</td></tr>
+            </tbody></table>
+          </div>
+
+          <div className="panel">
+            <h3>FR8 · event timestamps</h3>
+            <table><thead><tr><th>#</th><th>changed_at</th><th>delivered_at</th><th>acked_at</th><th>Δ deliver</th></tr></thead><tbody>
+              {[...s.changes].reverse().filter(c => c.status !== "rejected").map(c => (
+                <tr key={c.id}><td>{c.id}</td><td>{fmt(c.changedAt)}</td><td>{fmt(c.deliveredAt)}</td><td>{fmt(c.ackedAt)}</td>
+                  <td>{c.deliveredAt ? secs(c.deliveredAt - c.changedAt) : "—"}</td></tr>))}
+            </tbody></table>
+            <h3 style={{ marginTop: 12 }}>Event log</h3>
+            <div className="log">{s.log.map((l, i) => <div key={i}>{fmt(l.t)} {l.msg}</div>)}</div>
+          </div>
+        </div>
+      </div>
+    </>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+</script>
+</body>
+</html>
